@@ -1,0 +1,15 @@
+node_modules/
+dist/
+ArdorHub.html
+.env*
+*.log
+.vscode/
+.idea/
+.DS_Store
+src-tauri/target/
+src-tauri/gen/
+*.key
+*.pem
+*.pfx
+*.pcap*
+LastProfile.xml
