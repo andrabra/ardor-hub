@@ -6,8 +6,6 @@ ArdorHub.html
 .vscode/
 .idea/
 .DS_Store
-src-tauri/target/
-src-tauri/gen/
 *.key
 *.pem
 *.pfx

@@ -5,7 +5,6 @@ import {
   devices,
   diagnose,
   hid,
-  invoke,
   word,
   type Link,
   type Model,
@@ -40,14 +39,12 @@ function Aura({ choose, target, follow, setFollow }: {
     setNotice("");
   }
   useEffect(() => {
-    if (!invoke && !local) return;
+    if (!local) return;
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
     async function load() {
       try {
-        const xml = invoke
-          ? await invoke<string>("aura_profile")
-          : await fetch("/aura", { headers: { "X-Ardor": "profile" } }).then(
+        const xml = await fetch("/aura", { headers: { "X-Ardor": "profile" } }).then(
               (r) => {
                 if (!r.ok) throw Error("Нет доступа к профилю ASUS");
                 if (r.headers.get("X-Ardor-Aura") !== "2")
@@ -83,7 +80,7 @@ function Aura({ choose, target, follow, setFollow }: {
           <i style={{ background: value || undefined }} />
           <div>
             <b>ASUS Aura Sync</b>
-            <small title={source}>{notice || value || (local || invoke
+            <small title={source}>{notice || value || (local
               ? "Чтение профиля…" : "Импорт LastScript.xml или LastProfile.xml")}</small>
           </div>
         </div>
@@ -92,14 +89,14 @@ function Aura({ choose, target, follow, setFollow }: {
           {target === value ? "Цвет выбран" : "Взять цвет"}
         </button>}
       </div>
-      {value && (local || invoke) && (
+      {value && local && (
         <label className="follow" title="Обновлять только выбранный цвет. Для записи нажмите «Применить».">
           <input type="checkbox" checked={follow}
             onChange={(e) => setFollow(e.target.checked)} />
           Следить за Aura в редакторе
         </label>
       )}
-      {!local && !invoke && (
+      {!local && (
         <input
           aria-label="Импорт XML"
           type="file"
@@ -450,9 +447,7 @@ function App() {
         <p>
           {model.id === "blade"
             ? "Идентификатор Blade PRO пока неизвестен. " +
-              (invoke
-                ? "Сравни список до и после подключения клавиатуры."
-                : "Выбери клавиатуру в системном окне.")
+              "Выбери клавиатуру в системном окне."
             : "Фильтр USB " +
               model.filters
                 .map((f) => word(f.vendorId) + ":" + word(f.productId))
@@ -488,7 +483,7 @@ function App() {
           </button>
         )}
       </details>
-      <footer>Ardor Hub · {invoke ? "Tauri" : "WebHID"} · 0.3 α <span>Промежуточные значения шкал экспериментальные</span></footer>
+      <footer>Ardor Hub · WebHID · 0.3 α <span>Промежуточные значения шкал экспериментальные</span></footer>
     </div>
   );
 }

@@ -4,7 +4,7 @@ about: Report a reproducible problem
 title: "[Bug] "
 ---
 
-- Version, OS, WebHID or Tauri
+- Version, OS, WebHID
 - Model, USB ID and connection
 - Steps and expected behavior
 - Actual result and sanitized log

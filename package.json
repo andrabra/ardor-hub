@@ -6,8 +6,6 @@
     "dev": "vite --host 127.0.0.1 --port 1420 --strictPort",
     "build": "tsc --noEmit && vite build && node standalone.mjs",
     "test": "node --experimental-strip-types --test test.mjs",
-    "desktop": "npx --yes @tauri-apps/cli@2 dev",
-    "installer": "npx --yes @tauri-apps/cli@2 build",
     "start": "node server.mjs"
   },
   "dependencies": {
@@ -22,7 +20,7 @@
   },
   "version": "0.3.0",
   "license": "MIT",
-  "description": "Unofficial ARDOR GAMING & ZET GAMING RGB device hub for Windows. WebHID, Tauri and ASUS Aura Sync.",
+  "description": "Unofficial ARDOR GAMING & ZET GAMING RGB device hub for Windows. WebHID and ASUS Aura Sync.",
   "engines": {
     "node": ">=22.13"
   }

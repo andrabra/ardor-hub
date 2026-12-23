@@ -27,10 +27,6 @@ export const devices = [
   },
 ];
 export type Model = (typeof devices)[number];
-type Invoke = <T>(name: string, params?: Record<string, unknown>) => Promise<T>;
-export const invoke = (
-  window as Window & { __TAURI__?: { core: { invoke: Invoke } } }
-).__TAURI__?.core.invoke;
 type Hid = {
   requestDevice(o: { filters: typeof filters }): Promise<Device[]>;
   addEventListener(t: "disconnect", cb: (e: { device: Device }) => void): void;
@@ -54,23 +50,6 @@ export type Link = {
 export const word = (v: number) =>
   v.toString(16).padStart(4, "0").toUpperCase();
 export async function connect(log: Log): Promise<Link> {
-  const native = invoke;
-  if (native) {
-    const pid = await native<number>("receiver");
-    return {
-      pid,
-      read: async () => new Uint8Array(await native<number[]>("read_rgb")),
-      write: async (before, check, settings) => {
-        const { next } = planProfile(before, check, settings);
-        return new Uint8Array(
-          await native<number[]>("write_profile", {
-            expected: Array.from(before),
-            next: Array.from(next),
-          }),
-        );
-      },
-    };
-  }
   if (!hid) throw Error("Открой приложение в Chrome или Edge на компьютере");
   const list = await hid.requestDevice({ filters: [filters[1]] });
   const valid = list.filter((d) => d.productId === 0xfa7c && inspect(d, log));
@@ -94,20 +73,6 @@ export async function connect(log: Log): Promise<Link> {
   };
 }
 export async function diagnose(model: Model) {
-  if (invoke) {
-    const rows = await invoke<number[][]>("inventory");
-    return rows
-      .filter(
-        ([v, p]) =>
-          !model.filters.length ||
-          model.filters.some((f) => f.vendorId === v && f.productId === p),
-      )
-      .map(
-        ([v, p, page, usage]) =>
-          word(v) + ":" + word(p) + "  UP " + word(page) + " / " + word(usage),
-      )
-      .join("\n");
-  }
   if (!hid) throw Error("WebHID недоступен. Используй Chrome или Edge.");
   const list = await hid.requestDevice({ filters: model.filters });
   return list

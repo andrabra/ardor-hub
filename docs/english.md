@@ -2,11 +2,11 @@
 
 Independent Windows RGB utility for ARDOR GAMING and ZET GAMING peripherals. No vendor affiliation.
 
-- **Immortality Pro Wireless** via 25A7:FA7C receiver only. All seven OEM modes were read on hardware. The 0.2 WebHID prototype wrote steady RGB on hardware. Mode changes and slider writes have only been tested with simulated devices. Native Tauri support awaits hardware validation.
+- **Immortality Pro Wireless** via 25A7:FA7C receiver only. All seven OEM modes were read on hardware. The 0.2 WebHID prototype wrote steady RGB on hardware. Mode changes and slider writes have only been tested with simulated devices.
 - **Phantom PRO V2** and **ZET GAMING Blade PRO** are diagnostic-only. No lighting commands are sent to them.
 - **ASUS Aura Sync** imports a shared static color from the active effects in `LightingService/script/LastScript.xml`. Automatic import uses the legacy `LastProfile.xml` only when the script is absent. Reading the mouse preserves an explicitly selected color.
 
-Open ArdorHub.html from the portable package in desktop Chrome or Edge. For automatic ASUS profile reads use Node 24 and start.cmd. From source run npm ci, npm test, npm run build, then npm start. For the desktop build install the [Windows prerequisites](https://v2.tauri.app/start/prerequisites/), then run npm run desktop or npm run installer.
+Open ArdorHub.html from the portable package in desktop Chrome or Edge. For automatic ASUS profile reads use Node 24 and start.cmd. From source run npm ci, npm test, npm run build, then npm start.
 
 The interface is in Russian. Check the physical model because USB IDs can be shared. Set the physical switch to lighting on. Select Immortality and use “Подключить мышь” to load the profile. Verify the current mode. Choose steady, breathing, flow, neon, running, color breathing or off. Slider percentages show relative position between measured endpoints. Intermediate values are experimental.
 
