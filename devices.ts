@@ -1,5 +1,5 @@
 import { filters, hex, inspect, readLight, type Device } from "./hid.ts";
-import { plan } from "./transfer.ts";
+import { planProfile, type Lighting } from "./transfer.ts";
 export const devices = [
   {
     id: "immortality",
@@ -48,7 +48,7 @@ export type Link = {
   write: (
     before: Uint8Array,
     check: string,
-    rgb: number[],
+    settings: Lighting,
   ) => Promise<Uint8Array>;
 };
 export const word = (v: number) =>
@@ -60,12 +60,12 @@ export async function connect(log: Log): Promise<Link> {
     return {
       pid,
       read: async () => new Uint8Array(await native<number[]>("read_rgb")),
-      write: async (before, check, rgb) => {
-        plan(before, check, rgb, true);
+      write: async (before, check, settings) => {
+        const { next } = planProfile(before, check, settings);
         return new Uint8Array(
-          await native<number[]>("write_rgb", {
+          await native<number[]>("write_profile", {
             expected: Array.from(before),
-            rgb,
+            next: Array.from(next),
           }),
         );
       },
@@ -83,8 +83,8 @@ export async function connect(log: Log): Promise<Link> {
     pid: device.productId,
     device,
     read,
-    write: async (before, check, rgb) => {
-      const { payload } = plan(before, check, rgb, true);
+    write: async (before, check, settings) => {
+      const { payload } = planProfile(before, check, settings);
       if (hex(await read()) !== hex(before))
         throw Error("Профиль изменился. Повтори чтение.");
       await device.sendFeatureReport(8, payload);

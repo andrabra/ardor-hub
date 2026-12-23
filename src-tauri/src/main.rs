@@ -2,7 +2,7 @@
 
 mod protocol;
 use hidapi::{HidApi, HidDevice};
-use protocol::{decode, recolor, request, Block};
+use protocol::{decode, request, validate_change, Block};
 use std::time::{Duration, Instant};
 use std::sync::Mutex;
 
@@ -10,8 +10,13 @@ static BUS: Mutex<()> = Mutex::new(());
 
 #[tauri::command]
 fn aura_profile() -> Result<String, String> {
-    let path = r"C:\Program Files (x86)\LightingService\LastProfile.xml";
-    std::fs::read_to_string(path).map_err(|_| "Aura profile unavailable".to_string())
+    let dir = std::path::Path::new(r"C:\Program Files (x86)\LightingService");
+    std::fs::read_to_string(dir.join(r"script\LastScript.xml"))
+        .or_else(|err| match err.kind() {
+            std::io::ErrorKind::NotFound => std::fs::read_to_string(dir.join("LastProfile.xml")),
+            _ => Err(err),
+        })
+        .map_err(|_| "Aura profile unavailable".to_string())
 }
 
 fn api() -> Result<HidApi, String> {
@@ -71,16 +76,16 @@ fn receiver() -> Result<u16, String> {
     Ok(0xfa7c)
 }
 
-async fn transact(change: Option<(Block, [u8; 3])>) -> Result<Block, String> {
+async fn transact(change: Option<(Block, Block)>) -> Result<Block, String> {
     tauri::async_runtime::spawn_blocking(move || -> Result<Block, String> {
         let _guard = BUS.try_lock().map_err(|_| "HID busy")?;
         let device = Receiver::open()?;
         let before = device.read()?;
-        let Some((expected, rgb)) = change else { return Ok(before) };
+        let Some((expected, next)) = change else { return Ok(before) };
         if before != expected {
             return Err("Profile changed. Read again before writing.".into());
         }
-        let next = recolor(before, rgb)?;
+        validate_change(before, next)?;
         device.send(Some(next))?;
         std::thread::sleep(Duration::from_millis(500));
         let after = device.read()?;
@@ -97,13 +102,13 @@ async fn read_rgb() -> Result<Block, String> {
 }
 
 #[tauri::command]
-async fn write_rgb(expected: Block, rgb: [u8; 3]) -> Result<Block, String> {
-    transact(Some((expected, rgb))).await
+async fn write_profile(expected: Block, next: Block) -> Result<Block, String> {
+    transact(Some((expected, next))).await
 }
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![aura_profile, inventory, receiver, read_rgb, write_rgb])
+        .invoke_handler(tauri::generate_handler![aura_profile, inventory, receiver, read_rgb, write_profile])
         .run(tauri::generate_context!())
         .expect("Ardor Hub failed to start");
 }

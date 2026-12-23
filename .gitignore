@@ -13,3 +13,4 @@ src-tauri/gen/
 *.pfx
 *.pcap*
 LastProfile.xml
+LastScript.xml
